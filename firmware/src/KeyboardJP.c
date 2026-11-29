@@ -37,7 +37,16 @@
 
 #define KP_MINUS          KEYPAD_SUBTRACT
 #define KP_DOT            KEYPAD_DOT
-
+#define KP_1               KEYPAD_1
+#define KP_2               KEYPAD_2
+#define KP_3               KEYPAD_3
+#define KP_4               KEYPAD_4
+#define KP_5               KEYPAD_5
+#define KP_6               KEYPAD_6
+#define KP_7               KEYPAD_7
+#define KP_8               KEYPAD_8
+#define KP_9               KEYPAD_9
+#define KP_0               KEYPAD_0
 
 #define KEY_LCTRL         KEY_LEFTCONTROL
 #define KEY_LSHIFT        KEY_LEFTSHIFT
@@ -48,6 +57,17 @@
 #define KEY_RALT          KEY_RIGHTALT
 #define KEY_RGUI          KEY_RIGHT_GUI
 
+#define PREFIX_BASIC       0 // Send the next key as is, do not change the modifiers
+#define PREFIX_ALT01       1 // Send the two keys after emiting Alt + 0, 1 (clearing modifiers?)
+#define PREFIX_ALT02       3 // Send the two keys after emiting Alt + 0, 2
+#define PREFIX_ALTGR       4 // Send the next key with AltGr modifier (right alt)
+
+#define BASIC(X)    {PREFIX_BASIC, X, 0}
+#define ALT01(X, Y) {PREFIX_ALT01, KP_ ## X, KP_ ## Y}
+#define ALT02(X, Y) {PREFIX_ALT02, KP_ ## X, KP_ ## Y}
+#define ALTGR(X)    {PREFIX_ALTGR, X, 0}
+
+#define CMD_EURO     ALT01(2, 8)
 
 // ---------------------------------------------------------------------------//
 // BASE LAYER
@@ -82,6 +102,17 @@ static uint8_t const matrix_ergol_az[8][12] =
  * 
  * Z X ? V B : H G ; K
  */
+static uint8_t const matrix_ergol_az_shift[8][12][3] = 
+{
+    { BASIC(KEY_LBRCKT), BASIC(KEY_F2), BASIC(KEY_F3), BASIC(KEY_F4), BASIC(KEY_F5), BASIC(KEY_F6), BASIC(KEY_F7), BASIC(KEY_F8), BASIC(KEY_F9), BASIC(KEY_F10), BASIC(KEY_F11), BASIC(KEY_EQUAL) },
+    { BASIC(KEY_APP),    BASIC(KEY_F1), {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, BASIC(KEY_F12), BASIC(KEY_BSLASH) },
+    { BASIC(KEY_RBRCKT), CMD_EURO,   {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, ALTGR(KEY_0),   BASIC(KEY_MINUS)},
+    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
+    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
+    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
+    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
+    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}
+};
 
 // ---------------------------------------------------------------------------//
 // DEAD-KEY LAYER
@@ -92,11 +123,12 @@ static uint8_t const matrix_ergol_az[8][12] =
 // All symbols in CP-1252 are combinations starting with Alt + 0,1 or Alt + 0,2
 
 // This means a value in that kind of layer is command stating which modifiers should be set and which keys should be emitted.
-// Three bytes should be enough to represent everything
-// First byte: a bit mask to choose between 'regular key', 'Alt + 0,1' or 'Alt + 0,2' prefix combo. And modifiers.
-// First bit: regular key or combo ?
-// Second bit: Alt01 or Alt01
-// Bits [7-2]: modifiers, to be specified or maybe yet something else
+// Three bytes should be enough to represent everything: prefix, x & y
+// First byte: a prefix stating how to interpret the next two bytes
+//  - BASIC: just pass the value of x, keeping the modifiers unchanged
+//  - ALT01: expand to Left Alt + 0, 1, x, y
+//  - ALT02: expand to Left Alt + 0, 2, x, y
+//  - ALTGR: expand to Right Alt + x
 
 // So for example to type 'a', the complex value should be { 0, KEY_Q, 0}
 // The first 0 means regular key without any modifier
