@@ -298,7 +298,8 @@ int8_t isDigit(uint8_t code);
 #define KANA_MAX            2
 void emit_ergol_name(void);
 void switch_ergol(void);
-
+uint8_t process_keys_ergol_base_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t get_key_ergol(uint8_t code);
 
 #define OS_PC           0   // F13 / F14
 #define OS_MAC          1   // Kana / Eisuu

@@ -22,25 +22,50 @@
 #include <xc.h>
 #endif
 
+// Define shorter names for keys, to make at least the base layer more readable
+#define KEY_SEMICOL       KEY_SEMICOLON
+#define KEY_NUBS	      KEY_NON_US_BACKSLASH /* The one right of left-shift, '|\' on US QWERTY and '<>' on FR AZERTY */
+#define KEY_BSLASH        KEY_BACKSLASH
+#define KEY_LBRCKT        KEY_LEFT_BRACKET
+#define KEY_RBRCKT        KEY_RIGHT_BRACKET
+
+#define KEY_ESC           KEY_ESCAPE
+#define KEY_BSPACE        KEY_BACKSPACE
+#define KEY_SPACE         KEY_SPACEBAR
+#define KEY_DEL           KEY_DELETE
+#define KEY_APP           KEY_APPLICATION
+
+#define KP_MINUS          KEYPAD_SUBTRACT
+#define KP_DOT            KEYPAD_DOT
+
+
+#define KEY_LCTRL         KEY_LEFTCONTROL
+#define KEY_LSHIFT        KEY_LEFTSHIFT
+#define KEY_LALT          KEY_LEFTALT
+#define KEY_LGUI          KEY_LEFT_GUI
+#define KEY_RCTRL         KEY_RIGHTCONTROL
+#define KEY_RSHIFT        KEY_RIGHTSHIFT
+#define KEY_RALT          KEY_RIGHTALT
+#define KEY_RGUI          KEY_RIGHT_GUI
+
+
 // ---------------------------------------------------------------------------//
 // BASE LAYER
 // ---------------------------------------------------------------------------//
 // Keys for emulating Ergol on Azerty hosts.
 // Some positions in the grid don't match a regular Azerty key.
 // This is obviously the case for the dead key (between D and Y)
-// But it seems also true for 3 others on the bottom row (punctuation)
-// These special keys are marked by empty comments used as delimiters: /**/
-// This means the existing functions cannot simply read a position in that matrix and return the key code
+// Some others match a regular Azerty key only on the keypad
 static uint8_t const matrix_ergol_az[8][12] =
 {
-    KEY_LEFT_BRACKET, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_EQUAL,
-    KEY_APPLICATION, KEY_F1, 0, 0, 0, 0, 0, 0, 0, 0, KEY_F12, KEY_BACKSLASH,
-    KEY_RIGHT_BRACKET, KEY_1, 0, 0, 0, 0, 0, 0, 0, 0, KEY_0, KEY_MINUS,
-    KEY_NON_US_BACKSLASH, KEY_2, KEY_3, KEY_4, KEY_5, 0, 0, KEY_6, KEY_7, KEY_8, KEY_9, KEY_QUOTE,
-    KEY_A, KEY_C, KEY_O, KEY_P, KEY_Z, 0, 0, KEY_J, KEY_SEMICOLON, KEY_D, /**/VOID_KEY/**/, KEY_Y,
-    KEY_Q, KEY_S, KEY_E, KEY_N, KEY_F, KEY_ESCAPE, KEY_DELETE, KEY_L, KEY_R, KEY_T, KEY_I, KEY_U,
-    KEY_W, KEY_X, /**/KEY_MINUS/**/, KEY_V, KEY_B, KEY_TAB, KEY_ENTER, /**/KEY_COMMA/**/, KEY_H, KEY_G, /**/KEY_PERIOD/**/, KEY_K,
-    KEY_LEFTCONTROL, KEY_LEFT_GUI, KEY_FN, KEY_LEFTSHIFT, KEY_BACKSPACE, KEY_LEFTALT, KEY_RIGHTALT, KEY_SPACEBAR, KEY_RIGHTSHIFT, KEY_FN, KEY_RIGHT_GUI, KEY_RIGHTCONTROL
+    KEY_LBRCKT, KEY_F2,     KEY_F3,     KEY_F4,     KEY_F5,     KEY_F6,     KEY_F7,     KEY_F8,     KEY_F9,     KEY_F10,    KEY_F11,    KEY_EQUAL,
+    KEY_APP,    KEY_F1,     0,          0,          0,          0,          0,          0,          0,          0,          KEY_F12,    KEY_BSLASH,
+    KEY_RBRCKT, KEYPAD_1,   0,          0,          0,          0,          0,          0,          0,          0,          KEYPAD_0,   KEY_MINUS,
+    KEY_NUBS,   KEYPAD_2,   KEYPAD_3,   KEYPAD_4,   KEYPAD_5,   0,          0,          KEYPAD_6,   KEYPAD_7,   KEYPAD_8,   KEYPAD_9,   KEY_QUOTE,
+    KEY_A,      KEY_C,      KEY_O,      KEY_P,      KEY_Z,      0,          0,          KEY_J,      KEY_SEMICOL,KEY_D,      VOID_KEY,   KEY_Y,
+    KEY_Q,      KEY_S,      KEY_E,      KEY_N,      KEY_F,      KEY_ESC,    KEY_DEL,    KEY_L,      KEY_R,      KEY_T,      KEY_I,      KEY_U,
+    KEY_W,      KEY_X,      KP_MINUS,   KEY_V,      KEY_B,      KEY_TAB,    KEY_ENTER,  KP_DOT,     KEY_H,      KEY_G,      KEY_M,      KEY_K,
+    KEY_LCTRL,  KEY_LGUI,   KEY_FN,     KEY_LSHIFT, KEY_BSPACE, KEY_LALT,   KEY_RALT,   KEY_SPACE,  KEY_RSHIFT, KEY_FN,     KEY_RGUI,   KEY_RCTRL
 };
 
 // ---------------------------------------------------------------------------//
@@ -48,6 +73,15 @@ static uint8_t const matrix_ergol_az[8][12] =
 // ---------------------------------------------------------------------------//
 // IT SEEMS LIKE THE SHIFT MODIFIER WILL NEED SOME SPECIAL HANDLING TOO
 // Otherwise, how is "Shift + 1" supposed to result in "€" ?
+/* 
+ * € « » $ % ^ & * # @
+ * 
+ * Q C O P W J M D ! Y
+ * 
+ * A S E N F L R T I U
+ * 
+ * Z X ? V B : H G ; K
+ */
 
 // ---------------------------------------------------------------------------//
 // DEAD-KEY LAYER
@@ -56,6 +90,28 @@ static uint8_t const matrix_ergol_az[8][12] =
 // for example where 'à' is expected, there should be something that would generate the sequence Alt + 0,2,2,4
 // But some cells should be empty, or maybe a regular key code
 // All symbols in CP-1252 are combinations starting with Alt + 0,1 or Alt + 0,2
+
+// This means a value in that kind of layer is command stating which modifiers should be set and which keys should be emitted.
+// Three bytes should be enough to represent everything
+// First byte: a bit mask to choose between 'regular key', 'Alt + 0,1' or 'Alt + 0,2' prefix combo. And modifiers.
+// First bit: regular key or combo ?
+// Second bit: Alt01 or Alt01
+// Bits [7-2]: modifiers, to be specified or maybe yet something else
+
+// So for example to type 'a', the complex value should be { 0, KEY_Q, 0}
+// The first 0 means regular key without any modifier
+// KEY_Q because this is what maps to 'a' in Azerty
+// And then 0 as a filler, should not be read by the interpreter
+
+// Example with combo, 'à' should be {3, 2, 4}
+// First bit set to 1 to indicate an Alt combo
+// Second bit set to 1 to indicate Alt + 0,2 as opposed to Alt + 0,1
+// Every other bit set to 0 so the first byte is 3, which should be interpreted as an Alt02 combo
+// The next bytes are 2, 4 because we want to emit Alt + 0, 2, 2, 4
+
+// Non-breaking space should be {1, 6, 0} because we want to emit Alt + 0, 1, 6, 0
+
+
 static uint8_t const matrix_ergol_az_dead_key[8][12][3] = 
 {
     {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
@@ -67,19 +123,20 @@ static uint8_t const matrix_ergol_az_dead_key[8][12][3] =
     {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
     {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}
 };
-// here '⁰' means "not mapped" and '₀' means "special case"
+
+// here ' ' means "not mapped" and '₀' means "special case"
 /* 
  * 1 2 3 4 5 6 7 8 9 0
- * „ “ ” ¢ ‰ ⁰ ⁰ § ¶ °
+ * „ “ ” ¢ ‰     § ¶ °
  * 
  * Q C O P W J M D ! Y
- * â ç œ ô ⁰ ⁰ µ _ ₀ û
+ * â ç œ ô     µ _ ₀ û
  * 
  * A S E N F L R T I U
  * à é è ê ñ ( ) î ï ù
  * 
  * Z X - V B . H G , K
- * æ ß ‑ – — … ⁰ ⁰ · ⁰
+ * æ ß ‑ – — …     ·  
  */
 
 
@@ -167,7 +224,7 @@ static uint8_t const matrix_ergol_az_dead_key[8][12][3] =
  */
 
 
-// Do not remove this, it breaks the build
+// Do not remove this, it breaks the build (yes, but why ?)
 static uint8_t const vowelSet[] =
 {
     0,
@@ -186,10 +243,32 @@ static uint8_t const mode_keys[KANA_MAX + 1][5] =
     {KEY_E, KEY_R, KEY_MINUS, KEY_Q, KEY_ENTER}, // Ergol qwerty-intl
 };
 
-// Is Ergol emulation OFF, ON for Azerty or ON for Qwerty
-static uint8_t mode;
+
+static uint8_t mode;  // Is Ergol emulation OFF, ON for Azerty or ON for Qwerty
 static uint8_t led;
 static uint8_t ime;
+
+static uint8_t state; // initial, dead-key or double dead-key
+#define STATUS_INITIAL  0
+#define STATUS_1DK      1
+#define STATUS_2DK      2
+
+/*
+ * Status transitions when hitting the dead key or escape
+ * 
+ * /------|-----|-----|-----\
+ * |      | Ini | 1DK | 2DK |
+ * |------|-----|-----|-----|
+ * | DK   | 1DK | 2DK | Ini |
+ * | ESC  | Ini | Ini | Ini |
+ * \------|-----|-----|-----/
+ * 
+ * Esc, Tab, Del, Backspace & Enter all reset the state 
+ * in ADDITION to their normal behavior.
+ */
+
+
+
 
 void initKeyboardKana(void)
 {
@@ -204,6 +283,8 @@ void initKeyboardKana(void)
     ime = eeprom_read(EEPROM_IME);
     if (IME_MAX < ime)
         ime = 0;
+    
+    state = STATUS_INITIAL;
 }
 
 
@@ -229,5 +310,77 @@ void emit_ergol_name(void) {
 
 int8_t process_keys_ergol(const uint8_t* current, const uint8_t* processed, uint8_t* report)
 {
-    return XMIT_NONE;
+    uint8_t ctrl = current[0] | MOD_SHIFT;
+    uint8_t alt = current[0] | MOD_LEFTALT;
+    
+    // Whatever the state, if Ctrl or Alt are pressed, this is a regular keyboard shortcut being used.
+    // Just emit the base keys and then reset the state to initial    
+    if (ctrl || alt) {
+        state = STATUS_INITIAL;
+        
+        return process_keys_ergol_base_layer(current, processed, report);
+    }
+    
+    // If Shift is pressed in any state, this is a layer selection
+    
+    // If AltGr is pressed in initial state, this is layer selection
+    // If AltGr is pressed in any other state: not sure what to do
+    
+    switch (state) {
+    case STATUS_INITIAL:
+        return process_keys_ergol_base_layer(current, processed, report);
+
+    case STATUS_1DK:
+        return XMIT_NONE;
+
+    case STATUS_2DK:
+        return XMIT_NONE;
+        
+    default:
+        return XMIT_NONE;
+    }
 }
+
+uint8_t process_keys_ergol_base_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t modifiers = current[0];
+    
+    uint8_t count = 2;
+    for (int8_t i = 2; i < 8; ++i) {
+        uint8_t code = current[i];
+
+//        if (code == 58) {
+//            // Maybe check for Ctrl or Alt modifiers ?
+//            state = STATUS_1DK;
+//            TODO
+//        }
+
+        report[count++] = get_key_ergol(code);
+    }
+    
+    report[0] = modifiers;
+    
+    return XMIT_NORMAL;
+}
+
+uint8_t get_key_ergol(uint8_t code)
+{
+    uint8_t row = code / 12;
+    uint8_t column = code % 12;
+
+    return matrix_ergol_az[row][column];
+}
+
+// FOR REFERENCE: the original qwerty layer that matches the picture at 
+// https://www.esrille.com/keyboard/img/qu-xc.png
+//static uint8_t const matrixQwerty[8][12] =
+//{
+//    KEY_LEFT_BRACKET, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_EQUAL,
+//    KEY_GRAVE_ACCENT, KEY_F1, 0, 0, 0, 0, 0, 0, 0, 0, KEY_F12, KEY_BACKSLASH,
+//    KEY_RIGHT_BRACKET, KEY_1, 0, 0, 0, 0, 0, 0, 0, 0, KEY_0, KEY_MINUS,
+//    KEY_CAPS_LOCK, KEY_2, KEY_3, KEY_4, KEY_5, 0, 0, KEY_6, KEY_7, KEY_8, KEY_9, KEY_QUOTE,
+//    KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, 0, 0, KEY_Y, KEY_U, KEY_I, KEY_O, KEY_P,
+//    KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_ESCAPE, KEY_APPLICATION, KEY_H, KEY_J, KEY_K, KEY_L, KEY_SEMICOLON,
+//    KEY_Z, KEY_X, KEY_C, KEY_V, KEY_B, KEY_TAB, KEY_ENTER, KEY_N, KEY_M, KEY_COMMA, KEY_PERIOD, KEY_SLASH,
+//    KEY_LEFTCONTROL, KEY_LEFT_GUI, KEY_FN, KEY_LEFTSHIFT, KEY_BACKSPACE, KEY_LEFTALT, KEY_RIGHTALT, KEY_SPACEBAR, KEY_RIGHTSHIFT, KEY_FN, KEY_RIGHT_GUI, KEY_RIGHTCONTROL
+//};
