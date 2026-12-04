@@ -37,16 +37,16 @@
 
 #define KP_MINUS          KEYPAD_SUBTRACT
 #define KP_DOT            KEYPAD_DOT
-#define KP_1               KEYPAD_1
-#define KP_2               KEYPAD_2
-#define KP_3               KEYPAD_3
-#define KP_4               KEYPAD_4
-#define KP_5               KEYPAD_5
-#define KP_6               KEYPAD_6
-#define KP_7               KEYPAD_7
-#define KP_8               KEYPAD_8
-#define KP_9               KEYPAD_9
-#define KP_0               KEYPAD_0
+#define KP_1              KEYPAD_1
+#define KP_2              KEYPAD_2
+#define KP_3              KEYPAD_3
+#define KP_4              KEYPAD_4
+#define KP_5              KEYPAD_5
+#define KP_6              KEYPAD_6
+#define KP_7              KEYPAD_7
+#define KP_8              KEYPAD_8
+#define KP_9              KEYPAD_9
+#define KP_0              KEYPAD_0
 
 #define KEY_LCTRL         KEY_LEFTCONTROL
 #define KEY_LSHIFT        KEY_LEFTSHIFT
@@ -57,17 +57,33 @@
 #define KEY_RALT          KEY_RIGHTALT
 #define KEY_RGUI          KEY_RIGHT_GUI
 
-#define PREFIX_BASIC       0 // Send the next key as is, do not change the modifiers
-#define PREFIX_ALT01       1 // Send the two keys after emiting Alt + 0, 1 (clearing modifiers?)
-#define PREFIX_ALT02       3 // Send the two keys after emiting Alt + 0, 2
-#define PREFIX_ALTGR       4 // Send the next key with AltGr modifier (right alt)
+#define PREFIX_FORWD       0 // Send the first param key, (keep any modifier)
+// IT SEEMS THERE IS NOT SUCH THING AS "keep the modifiers"
+// There is a modifier global variable (bitmask), which could be sent in current/processed [0]
+// But each key (shift, ctrl, alt, etc) is also in current/processed
 
-#define BASIC(X)    {PREFIX_BASIC, X, 0}
+#define PREFIX_PLAIN       1 // Send the first param key (reset any previous modifier)
+#define PREFIX_ALT01       2 // Send the two param keys after emiting Alt + 0, 1 (reset any previous modifier)
+#define PREFIX_ALT02       3 // Send the two param keys after emiting Alt + 0, 2 (reset any previous modifier)
+#define PREFIX_ALTGR       4 // Send the first param key with AltGr modifier (reset any previous modifier)
+
+
+#define FORWD(X)    {PREFIX_FORWD, X, 0}
+#define PLAIN(X)    {PREFIX_PLAIN, X, 0}
 #define ALT01(X, Y) {PREFIX_ALT01, KP_ ## X, KP_ ## Y}
 #define ALT02(X, Y) {PREFIX_ALT02, KP_ ## X, KP_ ## Y}
 #define ALTGR(X)    {PREFIX_ALTGR, X, 0}
 
-#define CMD_EURO     ALT01(2, 8)
+#define CMD_EURO     ALT01(2, 8)             // Euro sign: €
+#define CMD_AT       ALTGR(KEY_0)            // At: @
+#define CMD_LGQT     ALT01(7, 1)             // Left guillemet quote: «
+#define CMD_RGQT     ALT01(8, 1)             // Right guillemet quote: »
+#define CMD_DOLLAR   PLAIN(KEY_RBRCKT)       // Dollar sign: $
+#define CMD_PERCNT   PLAIN(KEYPAD_PERCENT)   // Percent: %
+#define CMD_CARET    PLAIN(KEYPAD_HAT)       // Caret: ^
+#define CMD_AMPS     PLAIN(KEYPAD_AND)       // Ampersand: &
+#define CMD_STAR     PLAIN(KEYPAD_MULTIPLY)  // Asterisk: *
+#define CMD_HASH     PLAIN(KEYPAD_HASH)      // Hash: #
 
 // ---------------------------------------------------------------------------//
 // BASE LAYER
@@ -77,7 +93,7 @@
 // This is obviously the case for the dead key (between D and Y)
 // Some others match a regular Azerty key only on the keypad
 static uint8_t const matrix_ergol_az[8][12] =
-{
+{   // TODO reuse the 4 leftmost keys for something useful, like Insert …
     KEY_LBRCKT, KEY_F2,     KEY_F3,     KEY_F4,     KEY_F5,     KEY_F6,     KEY_F7,     KEY_F8,     KEY_F9,     KEY_F10,    KEY_F11,    KEY_EQUAL,
     KEY_APP,    KEY_F1,     0,          0,          0,          0,          0,          0,          0,          0,          KEY_F12,    KEY_BSLASH,
     KEY_RBRCKT, KEYPAD_1,   0,          0,          0,          0,          0,          0,          0,          0,          KEYPAD_0,   KEY_MINUS,
@@ -104,10 +120,10 @@ static uint8_t const matrix_ergol_az[8][12] =
  */
 static uint8_t const matrix_ergol_az_shift[8][12][3] = 
 {
-    { BASIC(KEY_LBRCKT), BASIC(KEY_F2), BASIC(KEY_F3), BASIC(KEY_F4), BASIC(KEY_F5), BASIC(KEY_F6), BASIC(KEY_F7), BASIC(KEY_F8), BASIC(KEY_F9), BASIC(KEY_F10), BASIC(KEY_F11), BASIC(KEY_EQUAL) },
-    { BASIC(KEY_APP),    BASIC(KEY_F1), {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, BASIC(KEY_F12), BASIC(KEY_BSLASH) },
-    { BASIC(KEY_RBRCKT), CMD_EURO,   {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, ALTGR(KEY_0),   BASIC(KEY_MINUS)},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
+    { FORWD(KEY_LBRCKT), FORWD(KEY_F2), FORWD(KEY_F3), FORWD(KEY_F4), FORWD(KEY_F5), FORWD(KEY_F6), FORWD(KEY_F7), FORWD(KEY_F8), FORWD(KEY_F9), FORWD(KEY_F10), FORWD(KEY_F11), FORWD(KEY_EQUAL)  },
+    { FORWD(KEY_APP),    FORWD(KEY_F1), {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, FORWD(KEY_F12), FORWD(KEY_BSLASH) },
+    { FORWD(KEY_RBRCKT), CMD_EURO,      {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, CMD_AT,         FORWD(KEY_MINUS)  },
+    { FORWD(KEY_NUBS),   CMD_LGQT,      CMD_RGQT,      CMD_DOLLAR,    CMD_PERCNT,    {0          }, {0          }, CMD_CARET,     CMD_AMPS,      CMD_STAR,       CMD_HASH,       FORWD(KEY_QUOTE)  },
     {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
     {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
     {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
