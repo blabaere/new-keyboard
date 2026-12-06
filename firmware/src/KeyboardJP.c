@@ -23,7 +23,7 @@
 #endif
 
 // Define shorter names for keys, to make at least the base layer more readable
-#define KEY_SEMICOL       KEY_SEMICOLON
+#define KEY_SEMICO        KEY_SEMICOLON
 #define KEY_NUBS	      KEY_NON_US_BACKSLASH /* The one right of left-shift, '|\' on US QWERTY and '<>' on FR AZERTY */
 #define KEY_BSLASH        KEY_BACKSLASH
 #define KEY_LBRCKT        KEY_LEFT_BRACKET
@@ -61,44 +61,49 @@
 // IT SEEMS THERE IS NOT SUCH THING AS "keep the modifiers"
 // There is a modifier global variable (bitmask), which could be sent in current/processed [0]
 // But each key (shift, ctrl, alt, etc) is also in current/processed
+// NEW FINDING !!! The pressed modifier keys are not in the 'current' buffer (see the onPressed function)
+// But you can totally put them here, what does it do ?
+// NEWER FINDING !!! The modifiers are to be put as a bit mask in report[0]
+// Even the fnKeys layout does this
 
-#define PREFIX_PLAIN       1 // Send the first param key (reset any previous modifier)
+#define PREFIX_PLAIN       1 // Send the first param key (reset Shift & AltGr)
 #define PREFIX_ALT01       2 // Send the two param keys after emiting Alt + 0, 1 (reset any previous modifier)
 #define PREFIX_ALT02       3 // Send the two param keys after emiting Alt + 0, 2 (reset any previous modifier)
 #define PREFIX_ALTGR       4 // Send the first param key with AltGr modifier (reset any previous modifier)
-
+#define PREFIX_SHIFT       5 // Send the first param key (set Shift & reset AltGr)
 
 #define FORWD(X)    {PREFIX_FORWD, X, 0}
 #define PLAIN(X)    {PREFIX_PLAIN, X, 0}
 #define ALT01(X, Y) {PREFIX_ALT01, KP_ ## X, KP_ ## Y}
 #define ALT02(X, Y) {PREFIX_ALT02, KP_ ## X, KP_ ## Y}
 #define ALTGR(X)    {PREFIX_ALTGR, X, 0}
+#define SHIFT(X)    {PREFIX_SHIFT, X, 0}
 
-#define CMD_EURO     ALT01(2, 8)             // Euro sign: €
-#define CMD_AT       ALTGR(KEY_0)            // At: @
-#define CMD_LGQT     ALT01(7, 1)             // Left guillemet quote: «
-#define CMD_RGQT     ALT01(8, 1)             // Right guillemet quote: »
-#define CMD_DOLLAR   PLAIN(KEY_RBRCKT)       // Dollar sign: $
-#define CMD_PERCNT   PLAIN(KEYPAD_PERCENT)   // Percent: %
-#define CMD_CARET    PLAIN(KEYPAD_HAT)       // Caret: ^
-#define CMD_AMPS     PLAIN(KEYPAD_AND)       // Ampersand: &
-#define CMD_STAR     PLAIN(KEYPAD_MULTIPLY)  // Asterisk: *
-#define CMD_HASH     PLAIN(KEYPAD_HASH)      // Hash: #
-
+#define CMD_EURO     ALT01(2, 8)             // Euro sign:              €
+#define CMD_AT       ALTGR(KEY_0)            // At:                     @
+#define CMD_LGQT     ALT01(7, 1)             // Left guillemet quote:   «
+#define CMD_RGQT     ALT01(8, 1)             // Right guillemet quote:  »
+#define CMD_DOLLAR   PLAIN(KEY_RBRCKT)       // Dollar sign:            $
+#define CMD_PERCNT   PLAIN(KEYPAD_PERCENT)   // Percent:                %
+#define CMD_CARET    PLAIN(KEYPAD_HAT)       // Caret:                  ^
+#define CMD_AMPS     PLAIN(KEYPAD_AND)       // Ampersand:              &
+#define CMD_STAR     PLAIN(KEYPAD_MULTIPLY)  // Asterisk:               *
+#define CMD_HASH     PLAIN(KEYPAD_HASH)      // Hash:                   #
+//#define CMD_SEMICOL  SHIFT(KEY_COMMA)        // Semi-colon:             ;
 // ---------------------------------------------------------------------------//
 // BASE LAYER
 // ---------------------------------------------------------------------------//
 // Keys for emulating Ergol on Azerty hosts.
-// Some positions in the grid don't match a regular Azerty key.
-// This is obviously the case for the dead key (between D and Y)
-// Some others match a regular Azerty key only on the keypad
+// All positions in the grid seem to match a "regular" Azerty .
+// But that's true only if "regular" includes the generous keypad definition.
+// Of course the dead-key does not match but this one will have to be hard-code
 static uint8_t const matrix_ergol_az[8][12] =
-{   // TODO reuse the 4 leftmost keys for something useful, like Insert …
+{   // TODO reuse the 4 outermost keys for something useful, like Insert …
     KEY_LBRCKT, KEY_F2,     KEY_F3,     KEY_F4,     KEY_F5,     KEY_F6,     KEY_F7,     KEY_F8,     KEY_F9,     KEY_F10,    KEY_F11,    KEY_EQUAL,
     KEY_APP,    KEY_F1,     0,          0,          0,          0,          0,          0,          0,          0,          KEY_F12,    KEY_BSLASH,
     KEY_RBRCKT, KEYPAD_1,   0,          0,          0,          0,          0,          0,          0,          0,          KEYPAD_0,   KEY_MINUS,
     KEY_NUBS,   KEYPAD_2,   KEYPAD_3,   KEYPAD_4,   KEYPAD_5,   0,          0,          KEYPAD_6,   KEYPAD_7,   KEYPAD_8,   KEYPAD_9,   KEY_QUOTE,
-    KEY_A,      KEY_C,      KEY_O,      KEY_P,      KEY_Z,      0,          0,          KEY_J,      KEY_SEMICOL,KEY_D,      VOID_KEY,   KEY_Y,
+    KEY_A,      KEY_C,      KEY_O,      KEY_P,      KEY_Z,      0,          0,          KEY_J,      KEY_SEMICO ,KEY_D,      VOID_KEY,   KEY_Y,
     KEY_Q,      KEY_S,      KEY_E,      KEY_N,      KEY_F,      KEY_ESC,    KEY_DEL,    KEY_L,      KEY_R,      KEY_T,      KEY_I,      KEY_U,
     KEY_W,      KEY_X,      KP_MINUS,   KEY_V,      KEY_B,      KEY_TAB,    KEY_ENTER,  KP_DOT,     KEY_H,      KEY_G,      KEY_M,      KEY_K,
     KEY_LCTRL,  KEY_LGUI,   KEY_FN,     KEY_LSHIFT, KEY_BSPACE, KEY_LALT,   KEY_RALT,   KEY_SPACE,  KEY_RSHIFT, KEY_FN,     KEY_RGUI,   KEY_RCTRL
@@ -118,16 +123,23 @@ static uint8_t const matrix_ergol_az[8][12] =
  * 
  * Z X ? V B : H G ; K
  */
+// Maybe the whole "FORWRD" idea does not hold ?
+// Maybe there should be a "SHIFT" command instead ?
+// Not sure but likely. What to do when being sent Ctrl+Shift+Whatever ?
+// That probably means we can't handle a keyboard shortcut that requires a key/symbol sitting on the shift layer 
+// And the interpreter must always set the shift modifier according to the layer definition
+
 static uint8_t const matrix_ergol_az_shift[8][12][3] = 
 {
-    { FORWD(KEY_LBRCKT), FORWD(KEY_F2), FORWD(KEY_F3), FORWD(KEY_F4), FORWD(KEY_F5), FORWD(KEY_F6), FORWD(KEY_F7), FORWD(KEY_F8), FORWD(KEY_F9), FORWD(KEY_F10), FORWD(KEY_F11), FORWD(KEY_EQUAL)  },
-    { FORWD(KEY_APP),    FORWD(KEY_F1), {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, FORWD(KEY_F12), FORWD(KEY_BSLASH) },
-    { FORWD(KEY_RBRCKT), CMD_EURO,      {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0          }, {0           }, CMD_AT,         FORWD(KEY_MINUS)  },
-    { FORWD(KEY_NUBS),   CMD_LGQT,      CMD_RGQT,      CMD_DOLLAR,    CMD_PERCNT,    {0          }, {0          }, CMD_CARET,     CMD_AMPS,      CMD_STAR,       CMD_HASH,       FORWD(KEY_QUOTE)  },
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}
+    { FORWD(KEY_LBRCKT), FORWD(KEY_F2),     FORWD(KEY_F3),     FORWD(KEY_F4),     FORWD(KEY_F5),     FORWD(KEY_F6),     FORWD(KEY_F7),     FORWD(KEY_F8),     FORWD(KEY_F9),     FORWD(KEY_F10),    FORWD(KEY_F11),    FORWD(KEY_EQUAL)  },
+    { FORWD(KEY_APP),    FORWD(KEY_F1),     {0              }, {0              }, {0              }, {0              }, {0              }, {0              }, {0          },     {0           },    FORWD(KEY_F12),    FORWD(KEY_BSLASH) },
+    { FORWD(KEY_RBRCKT), CMD_EURO,          {0              }, {0              }, {0              }, {0              }, {0              }, {0              }, {0          },     {0           },    CMD_AT,            FORWD(KEY_MINUS)  },
+    { FORWD(KEY_NUBS),   CMD_LGQT,          CMD_RGQT,          CMD_DOLLAR,        CMD_PERCNT,        {0              }, {0              }, CMD_CARET,         CMD_AMPS,          CMD_STAR,          CMD_HASH,          FORWD(KEY_QUOTE)  },
+    { FORWD(KEY_A),      FORWD(KEY_C),      FORWD(KEY_O),      FORWD(KEY_P),      FORWD(KEY_Z),      {0              }, {0              }, FORWD(KEY_J),      FORWD(KEY_SEMICO), FORWD(KEY_D),      {0, 0, 0},         FORWD(KEY_Y)      },
+    { FORWD(KEY_Q),      FORWD(KEY_S),      FORWD(KEY_E),      FORWD(KEY_N),      FORWD(KEY_F),      FORWD(KEY_ESC),    FORWD(KEY_DEL),    FORWD(KEY_L),      FORWD(KEY_R),      FORWD(KEY_T),      FORWD(KEY_I),      FORWD(KEY_U)      },
+    { FORWD(KEY_W),      FORWD(KEY_X),      FORWD(KEY_M),      FORWD(KEY_V),      FORWD(KEY_B),      FORWD(KEY_TAB),    FORWD(KEY_ENTER),  FORWD(KEY_M),      FORWD(KEY_H),      FORWD(KEY_G),      PLAIN(KEY_PERIOD), FORWD(KEY_K)      },
+    { {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0}         }
+ //   KEY_LCTRL,         KEY_LGUI,          KEY_FN,            KEY_LSHIFT,        KEY_BSPACE,        KEY_LALT,          KEY_RALT,          KEY_SPACE,         KEY_RSHIFT,        KEY_FN,            KEY_RGUI,          KEY_RCTRL
 };
 
 // ---------------------------------------------------------------------------//
@@ -158,6 +170,19 @@ static uint8_t const matrix_ergol_az_shift[8][12][3] =
 // The next bytes are 2, 4 because we want to emit Alt + 0, 2, 2, 4
 
 // Non-breaking space should be {1, 6, 0} because we want to emit Alt + 0, 1, 6, 0
+
+#define CMD_ACIR     ALT02(2, 6)             // A-circumflex: â
+#define CMD_CCDL     ALT02(3, 1)             // C with cedilla: ç
+#define CMD_OE       ALT01(5, 6)             // Œthel : œ
+#define CMD_OCIR     ALT02(4, 4)             // O-circumflex: ô
+#define CMD_MICRO    ALT01(8, 1)             // Micro: µ
+#define CMD_UCIR     ALT02(5, 1)             // U-circumflex: û
+#define CMD_AGRAV    PLAIN(KEY_0)            // A-grave: à
+#define CMD_EACUT    PLAIN(KEY_1)            // E-acute: é
+#define CMD_EGRAV    PLAIN(KEY_7)            // E-grave: è
+#define CMD_ECIR     ALT01(3, 4)             // E-circumflex: ê
+#define CMD_NTILD    ALT02(4, 1)             // N-tilda: ñ
+
 
 
 static uint8_t const matrix_ergol_az_dead_key[8][12][3] = 
