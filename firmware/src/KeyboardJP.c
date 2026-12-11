@@ -22,7 +22,7 @@
 #include <xc.h>
 #endif
 
-// Define shorter names for keys, to make at least the base layer more readable
+// Define shorter names for keys, to make the base layer fit on the screen
 #define KEY_SEMICO        KEY_SEMICOLON
 #define KEY_NUBS	      KEY_NON_US_BACKSLASH /* The one right of left-shift, '|\' on US QWERTY and '<>' on FR AZERTY */
 #define KEY_BSLASH        KEY_BACKSLASH
@@ -62,7 +62,7 @@
 // Commands are used on layers when a key code does not match a single key on the host layout.
 // For example the '[' symbol on a QWERTY host requires a single key press (see left of Enter)
 // but on an AZERTY host it requires AltGr + 5 (on the top num row)
-// It is also used on Windows when the only way of getting a symbol is holding Alt and type its CP1512 code.
+// It is also used on Windows when the only way of getting a symbol is holding Alt and type its CP-1252 code.
 //
 // A command is defined as an array of 3 bytes.
 // The first byte is prefix stating the command kind
@@ -75,7 +75,7 @@
 #define PREFIX_ALTGR       4 // Send the first param key (set AltGr, reset Ctrl, Alt & Shift)
 #define PREFIX_SHIFT       5 // Send the first param key (set Shift, reset AltGr)
 
-// TODO: introduce a new command type to use existing Azerty dead-key ?
+// TODO: introduce a new command type to use the Azerty dead-key (circumflex and diaeresis)?
 
 #define PLAIN(X)     {PREFIX_PLAIN, X, 0}
 #define SHIFT(X)     {PREFIX_SHIFT, X, 0}
@@ -83,43 +83,76 @@
 #define ALT01(X, Y)  {PREFIX_ALT01, KP_ ## X, KP_ ## Y}
 #define ALT02(X, Y)  {PREFIX_ALT02, KP_ ## X, KP_ ## Y}
 
-#define CMD_VOID     {PREFIX_VOID, 0, 0}     // Filler
-#define CMD_EURO     ALT01(2, 8)             // Euro sign:              € Could be AltGr + e ?
-#define CMD_AT       ALTGR(KEY_0)            // At:                     @
-#define CMD_LGQT     ALT01(7, 1)             // Left guillemet quote:   «
-#define CMD_RGQT     ALT01(8, 1)             // Right guillemet quote:  »
-#define CMD_DOLLAR   PLAIN(KEY_RBRCKT)       // Dollar sign:            $
-#define CMD_PERCNT   PLAIN(KEYPAD_PERCENT)   // Percent:                %
-#define CMD_CARET    PLAIN(KEYPAD_HAT)       // Caret:                  ^
-#define CMD_AMPS     PLAIN(KEYPAD_AND)       // Ampersand:              &
-#define CMD_STAR     PLAIN(KEYPAD_MULTIPLY)  // Asterisk:               *
-#define CMD_HASH     PLAIN(KEYPAD_HASH)      // Hash:                   #
-#define CMD_SEMICO   SHIFT(KEY_COMMA)        // Semi-colon:             ;
+#define F1           PLAIN(KEY_F1)
+#define F2           PLAIN(KEY_F2)
+#define F3           PLAIN(KEY_F3)
+#define F4           PLAIN(KEY_F4)
+#define F5           PLAIN(KEY_F5)
+#define F6           PLAIN(KEY_F6)
+#define F7           PLAIN(KEY_F7)
+#define F8           PLAIN(KEY_F8)
+#define F9           PLAIN(KEY_F9)
+#define F10          PLAIN(KEY_F10)
+#define F11          PLAIN(KEY_F11)
+#define F12          PLAIN(KEY_F12)
 
-#define CMD_ACIR     ALT02(2, 6)             // A-circumflex:           â
-#define CMD_CCDL     ALT02(3, 1)             // C with cedilla:         ç
-#define CMD_OE       ALT01(5, 6)             // Œthel :                 œ
-#define CMD_OCIR     ALT02(4, 4)             // O-circumflex:           ô
-#define CMD_MICRO    ALT01(8, 1)             // Micro:                  µ
-#define CMD_UNDER    PLAIN(KEY_8)            // Underscore:             _
-#define CMD_UCIR     ALT02(5, 1)             // U-circumflex:           û
-#define CMD_AGRAV    PLAIN(KEY_0)            // A-grave:                à
-#define CMD_EACUT    PLAIN(KEY_1)            // E-acute:                é
-#define CMD_EGRAV    PLAIN(KEY_7)            // E-grave:                è
-#define CMD_ECIR     ALT01(3, 4)             // E-circumflex:           ê
-#define CMD_NTILD    ALT02(4, 1)             // N-tilda:                ñ
-#define CMD_LPAR     PLAIN(KEY_5)            // Left paren:             (
-#define CMD_RPAR     PLAIN(KEY_MINUS)        // Right paren:            )
-#define CMD_ICIR     ALT02(3, 8)             // I-circumflex:           î
-#define CMD_IDIA     ALT02(3, 9)             // I-diaeresis:            î
-#define CMD_UGRAV    ALT02(4, 9)             // U-grave                 ù
-#define CMD_AE       ALT02(3, 0)             // Æsh:                    æ
-#define CMD_ESZET    ALT02(2, 3)             // Eszett:                 ß
-#define CMD_DASH     PLAIN(KP_MINUS)         // Dash:                   -
-#define CMD_NDASH    ALT01(5, 0)             // En dash:                –
-#define CMD_MDASH    ALT01(5, 1)             // Em dash:                —
-#define CMD_ELLIP    ALT01(3, 3)             // Ellipsis:               …
-#define CMD_MDOT     ALT01(8, 3)             // Middle-dot              ·
+#define CMD_VOID     {PREFIX_VOID, 0, 0}     // Filler
+#define EURO         ALT01(2, 8)             // Euro sign:              € Could be AltGr + e ?
+#define AT           ALTGR(KEY_0)            // At:                     @
+#define LEFT_GQT     ALT01(7, 1)             // Left guillemet quote:   «
+#define RGHT_GQT     ALT01(8, 1)             // Right guillemet quote:  »
+#define DOLLAR       PLAIN(KEY_RBRCKT)       // Dollar sign:            $
+#define PERCENT      PLAIN(KEYPAD_PERCENT)   // Percent:                %
+#define CARET        PLAIN(KEYPAD_HAT)       // Caret:                  ^
+#define AMPS         PLAIN(KEYPAD_AND)       // Ampersand:              &
+#define STAR         PLAIN(KEYPAD_MULTIPLY)  // Asterisk:               *
+#define HASH         PLAIN(KEYPAD_HASH)      // Hash:                   #
+#define QMARK        SHIFT(KEY_M)            // Question mark:          ?
+#define SEMICOL      SHIFT(KEY_COMMA)        // Semi-colon:             ;
+#define COLON        PLAIN(KEY_PERIOD)       // Colon:                  :
+
+#define LC_ACIR      ALT02(2, 6)             // A-circumflex:           â
+#define LC_CCDL      ALT02(3, 1)             // C with cedilla:         ç
+#define LC_OE        ALT01(5, 6)             // Œthel :                 œ
+#define LC_OCIR      ALT02(4, 4)             // O-circumflex:           ô
+#define LC_MICRO     ALT01(8, 1)             // Micro:                  µ
+#define UNDER        PLAIN(KEY_8)            // Underscore:             _
+#define LC_UCIR      ALT02(5, 1)             // U-circumflex:           û
+#define LC_AGRAV     PLAIN(KEY_0)            // A-grave:                à
+#define LC_EACUT     PLAIN(KEY_1)            // E-acute:                é
+#define LC_EGRAV     PLAIN(KEY_7)            // E-grave:                è
+#define LC_ECIR      ALT01(3, 4)             // E-circumflex:           ê
+#define LC_NTILD     ALT02(4, 1)             // N-tilda:                ñ
+#define LEFT_PAR     PLAIN(KEY_5)            // Left paren:             (
+#define RGHT_PAR     PLAIN(KEY_MINUS)        // Right paren:            )
+#define LC_ICIR      ALT02(3, 8)             // I-circumflex:           î
+#define LC_IDIA      ALT02(3, 9)             // I-diaeresis:            ï
+#define LC_UGRAV     ALT02(4, 9)             // U-grave                 ù
+#define LC_AESH      ALT02(3, 0)             // Æsh:                    æ
+#define ESZETT       ALT02(2, 3)             // Eszett:                 ß
+#define DASH         PLAIN(KP_MINUS)         // Dash:                   -
+#define EN_DASH      ALT01(5, 0)             // En dash:                –
+#define EM_DASH      ALT01(5, 1)             // Em dash:                —
+#define ELLIPSIS     ALT01(3, 3)             // Ellipsis:               …
+#define MID_DOT      ALT01(8, 3)             // Middle-dot              ·
+
+#define UC_ACIR      ALT01(9, 4)             // A-circumflex:           Â
+#define UC_CCDL      ALT01(9, 9)             // C with cedilla:         Ç
+#define UC_OE        ALT01(4, 0)             // Œthel :                 Œ
+#define UC_OCIR      ALT02(1, 2)             // O-circumflex:           Ô
+#define UC_UCIR      ALT02(1, 9)             // U-circumflex:           Û
+#define UC_AGRAV     ALT01(9, 2)             // A-grave:                À
+#define UC_EACUT     ALT02(0, 1)             // E-acute:                É
+#define UC_EGRAV     ALT02(0, 0)             // E-grave:                È
+#define UC_ECIR      ALT02(0, 2)             // E-circumflex:           Ê
+#define UC_NTILD     ALT02(0, 9)             // N-tilda:                Ñ
+#define UC_ICIR      ALT02(0, 6)             // I-circumflex:           Î
+#define UC_IDIA      ALT02(0, 7)             // I-diaeresis:            Ï
+#define UC_UGRAV     ALT02(1, 7)             // U-grave                 Ù
+#define UC_AESH      ALT02(3, 0)             // Æsh:                    Æ
+#define UD_QMARK     ALT01(9, 1)             // Inverted question mark: ¿
+#define BULLET       ALT01(4, 9)             // Bullet:                 •
+#define _________________ {0              }  // No physical key at this location
 
 // ---------------------------------------------------------------------------//
 // BASE LAYER
@@ -129,15 +162,15 @@
 // But that's true only if "regular" includes the generous keypad definition.
 // Of course the dead-key does not match anything and will have to be hard-coded.
 static uint8_t const matrix_ergol_az[8][12] =
-{   // TODO reuse the 4 outermost keys for something useful, like Insert …
-    KEY_LBRCKT, KEY_F2,     KEY_F3,     KEY_F4,     KEY_F5,     KEY_F6,     KEY_F7,     KEY_F8,     KEY_F9,     KEY_F10,    KEY_F11,    KEY_EQUAL,
-    KEY_APP,    KEY_F1,     0,          0,          0,          0,          0,          0,          0,          0,          KEY_F12,    KEY_BSLASH,
-    KEY_RBRCKT, KEYPAD_1,   0,          0,          0,          0,          0,          0,          0,          0,          KEYPAD_0,   KEY_MINUS,
-    KEY_NUBS,   KEYPAD_2,   KEYPAD_3,   KEYPAD_4,   KEYPAD_5,   0,          0,          KEYPAD_6,   KEYPAD_7,   KEYPAD_8,   KEYPAD_9,   KEY_QUOTE,
-    KEY_A,      KEY_C,      KEY_O,      KEY_P,      KEY_Z,      0,          0,          KEY_J,      KEY_SEMICO ,KEY_D,      VOID_KEY,   KEY_Y,
-    KEY_Q,      KEY_S,      KEY_E,      KEY_N,      KEY_F,      KEY_ESC,    KEY_DEL,    KEY_L,      KEY_R,      KEY_T,      KEY_I,      KEY_U,
-    KEY_W,      KEY_X,      KP_MINUS,   KEY_V,      KEY_B,      KEY_TAB,    KEY_ENTER,  KP_DOT,     KEY_H,      KEY_G,      KEY_M,      KEY_K,
-    KEY_LCTRL,  KEY_LGUI,   KEY_FN,     KEY_LSHIFT, KEY_BSPACE, KEY_LALT,   KEY_RALT,   KEY_SPACE,  KEY_RSHIFT, KEY_FN,     KEY_RGUI,   KEY_RCTRL
+{   // TODO reuse the 4 outermost keys for something useful, like Insert, the Azerty dead key (^) …
+    KEY_LBRCKT, KEY_F2    , KEY_F3    , KEY_F4    , KEY_F5    , KEY_F6,     KEY_F7,     KEY_F8    , KEY_F9,     KEY_F10,    KEY_F11   , KEY_EQUAL,
+    KEY_APP   , KEY_F1    , 0         , 0         , 0         , 0         , 0         , 0         , 0         , 0,          KEY_F12   , KEY_BSLASH,
+    KEY_RBRCKT, KEYPAD_1  , 0         , 0         , 0         , 0         , 0         , 0         , 0         , 0,          KEYPAD_0  , KEY_MINUS,
+    KEY_NUBS  , KEYPAD_2  , KEYPAD_3  , KEYPAD_4  , KEYPAD_5  , 0         , 0         , KEYPAD_6  , KEYPAD_7  , KEYPAD_8,   KEYPAD_9  , KEY_QUOTE,
+    KEY_A     , KEY_C     , KEY_O     , KEY_P     , KEY_Z     , 0         , 0         , KEY_J     , KEY_SEMICO, KEY_D,      VOID_KEY  , KEY_Y,
+    KEY_Q     , KEY_S     , KEY_E     , KEY_N     , KEY_F     , KEY_ESC   , KEY_DEL   , KEY_L     , KEY_R     , KEY_T,      KEY_I     , KEY_U,
+    KEY_W     , KEY_X     , KP_MINUS  , KEY_V     , KEY_B     , KEY_TAB   , KEY_ENTER , KP_DOT    , KEY_H     , KEY_G,      KEY_M     , KEY_K,
+    KEY_LCTRL , KEY_LGUI  , KEY_FN    , KEY_LSHIFT, KEY_BSPACE, KEY_LALT  , KEY_RALT  , KEY_SPACE , KEY_RSHIFT, KEY_FN,     KEY_RGUI  , KEY_RCTRL
 };
 
 // ---------------------------------------------------------------------------//
@@ -154,13 +187,13 @@ static uint8_t const matrix_ergol_az[8][12] =
  */
 static uint8_t const matrix_ergol_az_shift[8][12][3] = 
 {   // TODO check what to do with the 4 outermost keys 
-    { PLAIN(KEY_LBRCKT), SHIFT(KEY_F2),     SHIFT(KEY_F3),     SHIFT(KEY_F4),     SHIFT(KEY_F5),     SHIFT(KEY_F6),     SHIFT(KEY_F7),     SHIFT(KEY_F8),     SHIFT(KEY_F9),     SHIFT(KEY_F10),    SHIFT(KEY_F11),    SHIFT(KEY_EQUAL)  },
-    { PLAIN(KEY_APP),    SHIFT(KEY_F1),     {0              }, {0              }, {0              }, {0              }, {0              }, {0              }, {0          },     {0           },    SHIFT(KEY_F12),    SHIFT(KEY_BSLASH) },
-    { PLAIN(KEY_RBRCKT), CMD_EURO,          {0              }, {0              }, {0              }, {0              }, {0              }, {0              }, {0          },     {0           },    CMD_AT,            SHIFT(KEY_MINUS)  },
-    { PLAIN(KEY_NUBS),   CMD_LGQT,          CMD_RGQT,          CMD_DOLLAR,        CMD_PERCNT,        {0              }, {0              }, CMD_CARET,         CMD_AMPS,          CMD_STAR,          CMD_HASH,          SHIFT(KEY_QUOTE)  },
-    { SHIFT(KEY_A),      SHIFT(KEY_C),      SHIFT(KEY_O),      SHIFT(KEY_P),      SHIFT(KEY_Z),      {0              }, {0              }, SHIFT(KEY_J),      SHIFT(KEY_SEMICO), SHIFT(KEY_D),      {0, 0, 0},         SHIFT(KEY_Y)      },
+    { PLAIN(KEY_LBRCKT), F2,                F3,                SHIFT(KEY_F4),     SHIFT(KEY_F5),     SHIFT(KEY_F6),     SHIFT(KEY_F7),     SHIFT(KEY_F8),     SHIFT(KEY_F9),     SHIFT(KEY_F10),    SHIFT(KEY_F11),    SHIFT(KEY_EQUAL)  },
+    { PLAIN(KEY_APP),    F1,                _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, SHIFT(KEY_F12),    SHIFT(KEY_BSLASH) },
+    { PLAIN(KEY_RBRCKT), EURO,              _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, AT,                SHIFT(KEY_MINUS)  },
+    { PLAIN(KEY_NUBS),   LEFT_GQT,          RGHT_GQT,          DOLLAR,            PERCENT,           _________________, _________________, CARET,             AMPS,              STAR,          HASH,                  SHIFT(KEY_QUOTE)  },
+    { SHIFT(KEY_A),      SHIFT(KEY_C),      SHIFT(KEY_O),      SHIFT(KEY_P),      SHIFT(KEY_Z),      _________________, _________________, SHIFT(KEY_J),      SHIFT(KEY_SEMICO), SHIFT(KEY_D),      {0, 0, 0},         SHIFT(KEY_Y)      },
     { SHIFT(KEY_Q),      SHIFT(KEY_S),      SHIFT(KEY_E),      SHIFT(KEY_N),      SHIFT(KEY_F),      SHIFT(KEY_ESC),    SHIFT(KEY_DEL),    SHIFT(KEY_L),      SHIFT(KEY_R),      SHIFT(KEY_T),      SHIFT(KEY_I),      SHIFT(KEY_U)      },
-    { SHIFT(KEY_W),      SHIFT(KEY_X),      SHIFT(KEY_M),      SHIFT(KEY_V),      SHIFT(KEY_B),      SHIFT(KEY_TAB),    SHIFT(KEY_ENTER),  SHIFT(KEY_M),      SHIFT(KEY_H),      SHIFT(KEY_G),      SHIFT(KEY_PERIOD), SHIFT(KEY_K)      },
+    { SHIFT(KEY_W),      SHIFT(KEY_X),      QMARK,             SHIFT(KEY_V),      SHIFT(KEY_B),      SHIFT(KEY_TAB),    SHIFT(KEY_ENTER),  COLON,             SHIFT(KEY_H),      SHIFT(KEY_G),      SHIFT(KEY_PERIOD), SHIFT(KEY_K)      },
     { {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0}         }
  //   KEY_LCTRL,         KEY_LGUI,          KEY_FN,            KEY_LSHIFT,        KEY_BSPACE,        KEY_LALT,          KEY_RALT,          KEY_SPACE,         KEY_RSHIFT,        KEY_FN,            KEY_RGUI,          KEY_RCTRL
 };
@@ -185,12 +218,12 @@ static uint8_t const matrix_ergol_az_shift[8][12][3] =
 static uint8_t const matrix_ergol_az_dead_key[8][12][3] = 
 {
     { CMD_VOID,          PLAIN(KEY_F2),     PLAIN(KEY_F3),     PLAIN(KEY_F4),     PLAIN(KEY_F5),     PLAIN(KEY_F6),     PLAIN(KEY_F7),     PLAIN(KEY_F8),     PLAIN(KEY_F9),     PLAIN(KEY_F10),    PLAIN(KEY_F11),    CMD_VOID          },
-    { CMD_VOID,          PLAIN(KEY_F1),     {0              }, {0              }, {0              }, {0              }, {0              }, {0              }, {0          },     {0           },    PLAIN(KEY_F12),    CMD_VOID          },
-    { CMD_VOID,          CMD_EURO,          {0              }, {0              }, {0              }, {0              }, {0              }, {0              }, {0          },     {0           },    CMD_AT,            CMD_VOID          },
-    { CMD_VOID,          CMD_LGQT,          CMD_RGQT,          CMD_DOLLAR,        CMD_PERCNT,        {0              }, {0              }, CMD_CARET,         CMD_AMPS,          CMD_STAR,          CMD_HASH,          CMD_VOID          },
-    { CMD_ACIR,          CMD_CCDL,          CMD_OE,            CMD_OCIR,          CMD_VOID,          {0              }, {0              }, CMD_VOID,          CMD_MICRO,         CMD_UNDER,         {0, 0, 0},         CMD_UCIR          },
-    { CMD_AGRAV,         CMD_EACUT,         CMD_EGRAV,         CMD_ECIR,          CMD_NTILD,         {0              }, {0              }, CMD_LPAR,          CMD_RPAR,          CMD_ICIR,          CMD_IDIA,          CMD_UGRAV         },
-    { CMD_AE,            CMD_ESZET,         CMD_DASH,          CMD_NDASH,         CMD_MDASH,         PLAIN(KEY_TAB),    PLAIN(KEY_ENTER),  CMD_ELLIP,         CMD_VOID,          CMD_VOID,          CMD_MDOT,          CMD_VOID          },
+    { CMD_VOID,          PLAIN(KEY_F1),     _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, PLAIN(KEY_F12),    CMD_VOID          },
+    { CMD_VOID,          EURO,              _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, AT,                CMD_VOID          },
+    { CMD_VOID,          LEFT_GQT,          RGHT_GQT,          DOLLAR,            PERCENT,           _________________, _________________, CARET,             AMPS,              STAR,              HASH,              CMD_VOID          },
+    { LC_ACIR,           LC_CCDL,           LC_OE,             LC_OCIR,           CMD_VOID,          _________________, _________________, CMD_VOID,          LC_MICRO,          UNDER,             {0, 0, 0},         LC_UCIR           },
+    { LC_AGRAV,          LC_EACUT,          LC_EGRAV,          LC_ECIR,           LC_NTILD,          PLAIN(KEY_ESC),    PLAIN(KEY_DEL),    LEFT_PAR,          RGHT_PAR,          LC_ICIR,           LC_IDIA,           LC_UGRAV          },
+    { LC_AESH,           ESZETT,            DASH,              EN_DASH,           EM_DASH,           PLAIN(KEY_TAB),    PLAIN(KEY_ENTER),  ELLIPSIS,          CMD_VOID,          CMD_VOID,          MID_DOT,           CMD_VOID          },
     { {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0}         }
  //   KEY_LCTRL,         KEY_LGUI,          KEY_FN,            KEY_LSHIFT,        KEY_BSPACE,        KEY_LALT,          KEY_RALT,          KEY_SPACE,         KEY_RSHIFT,        KEY_FN,            KEY_RGUI,          KEY_RCTRL
 };
@@ -216,14 +249,15 @@ static uint8_t const matrix_ergol_az_dead_key[8][12][3] =
 
 static uint8_t const matrix_ergol_az_dead_shift_key[8][12][3] = 
 {
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0      }, {0      }, {0      }, {0      }, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0      }, {0      }, {0      }, {0      }, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0      }, {0      }, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
-    {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}
+    { CMD_VOID,          PLAIN(KEY_F2),     PLAIN(KEY_F3),     PLAIN(KEY_F4),     PLAIN(KEY_F5),     PLAIN(KEY_F6),     PLAIN(KEY_F7),     PLAIN(KEY_F8),     PLAIN(KEY_F9),     PLAIN(KEY_F10),    PLAIN(KEY_F11),    CMD_VOID          },
+    { CMD_VOID,          PLAIN(KEY_F1),     _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, PLAIN(KEY_F12),    CMD_VOID          },
+    { CMD_VOID,          EURO,              _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, AT,                CMD_VOID          },
+    { CMD_VOID,          LEFT_GQT,          RGHT_GQT,          DOLLAR,            PERCENT,           _________________, _________________, CARET,             AMPS,              STAR,              HASH,              CMD_VOID          },
+    { UC_ACIR,           UC_CCDL,           UC_OE,             UC_OCIR,           CMD_VOID,          _________________, _________________, CMD_VOID,          CMD_VOID,          UNDER,             {0, 0, 0},         UC_UCIR           },
+    { UC_AGRAV,          UC_EACUT,          UC_EGRAV,          UC_ECIR,           UC_NTILD,          PLAIN(KEY_ESC),    PLAIN(KEY_DEL),    CMD_VOID,          CMD_VOID,          UC_ICIR,           UC_IDIA,           UC_UGRAV          },
+    { UC_AESH,           ESZETT,            UD_QMARK,          CMD_VOID,          CMD_VOID,          PLAIN(KEY_TAB),    PLAIN(KEY_ENTER),  CMD_VOID,          CMD_VOID,          CMD_VOID,          BULLET,            CMD_VOID          },
+    { {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0}         }
+ //   KEY_LCTRL,         KEY_LGUI,          KEY_FN,            KEY_LSHIFT,        KEY_BSPACE,        KEY_LALT,          KEY_RALT,          KEY_SPACE,         KEY_RSHIFT,        KEY_FN,            KEY_RGUI,          KEY_RCTRL
 };
 
 
