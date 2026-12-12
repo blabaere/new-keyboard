@@ -83,6 +83,8 @@
 #define ALT01(X, Y)  {PREFIX_ALT01, KP_ ## X, KP_ ## Y}
 #define ALT02(X, Y)  {PREFIX_ALT02, KP_ ## X, KP_ ## Y}
 
+#define CMD_VOID     {PREFIX_VOID, 0, 0}
+
 #define F1           PLAIN(KEY_F1)
 #define F2           PLAIN(KEY_F2)
 #define F3           PLAIN(KEY_F3)
@@ -96,7 +98,54 @@
 #define F11          PLAIN(KEY_F11)
 #define F12          PLAIN(KEY_F12)
 
-#define CMD_VOID     {PREFIX_VOID, 0, 0}     // Filler
+#define SHIFT_F1     SHIFT(KEY_F1)
+#define SHIFT_F2     SHIFT(KEY_F2)
+#define SHIFT_F3     SHIFT(KEY_F3)
+#define SHIFT_F4     SHIFT(KEY_F4)
+#define SHIFT_F5     SHIFT(KEY_F5)
+#define SHIFT_F6     SHIFT(KEY_F6)
+#define SHIFT_F7     SHIFT(KEY_F7)
+#define SHIFT_F8     SHIFT(KEY_F8)
+#define SHIFT_F9     SHIFT(KEY_F9)
+#define SHIFT_F10    SHIFT(KEY_F10)
+#define SHIFT_F11    SHIFT(KEY_F11)
+#define SHIFT_F12    SHIFT(KEY_F12)
+
+#define SHIFT_ESC    SHIFT(KEY_ESC)
+#define SHIFT_TAB    SHIFT(KEY_TAB)
+#define SHIFT_ETR    SHIFT(KEY_ENTER)
+#define SHIFT_DEL    SHIFT(KEY_DEL)
+
+#define LBRCKT       PLAIN(KEY_LBRCKT)
+
+#define UC_A         SHIFT(KEY_Q)
+#define UC_B         SHIFT(KEY_B)
+#define UC_C         SHIFT(KEY_B)
+#define UC_D         SHIFT(KEY_Q)
+#define UC_E         SHIFT(KEY_E)
+#define UC_F         SHIFT(KEY_F)
+#define UC_G         SHIFT(KEY_G)
+#define UC_H         SHIFT(KEY_H)
+#define UC_I         SHIFT(KEY_I)
+#define UC_J         SHIFT(KEY_J)
+#define UC_K         SHIFT(KEY_K)
+#define UC_L         SHIFT(KEY_L)
+#define UC_M         SHIFT(KEY_SEMICOLON)
+#define UC_N         SHIFT(KEY_N)
+#define UC_O         SHIFT(KEY_O)
+#define UC_P         SHIFT(KEY_P)
+#define UC_Q         SHIFT(KEY_A)
+#define UC_R         SHIFT(KEY_R)
+#define UC_S         SHIFT(KEY_S)
+#define UC_T         SHIFT(KEY_T)
+#define UC_U         SHIFT(KEY_U)
+#define UC_V         SHIFT(KEY_V)
+#define UC_W         SHIFT(KEY_Z)
+#define UC_X         SHIFT(KEY_X)
+#define UC_Y         SHIFT(KEY_Y)
+#define UC_Z         SHIFT(KEY_W)
+
+
 #define EURO         ALT01(2, 8)             // Euro sign:              € Could be AltGr + e ?
 #define AT           ALTGR(KEY_0)            // At:                     @
 #define LEFT_GQT     ALT01(7, 1)             // Left guillemet quote:   «
@@ -153,6 +202,7 @@
 #define UD_QMARK     ALT01(9, 1)             // Inverted question mark: ¿
 #define BULLET       ALT01(4, 9)             // Bullet:                 •
 #define _________________ {0              }  // No physical key at this location
+#define _________         {0              }  // No physical key at this location
 
 // ---------------------------------------------------------------------------//
 // BASE LAYER
@@ -186,15 +236,16 @@ static uint8_t const matrix_ergol_az[8][12] =
  * Z X ? V B : H G ; K
  */
 static uint8_t const matrix_ergol_az_shift[8][12][3] = 
-{   // TODO check what to do with the 4 outermost keys 
-    { PLAIN(KEY_LBRCKT), F2,                F3,                SHIFT(KEY_F4),     SHIFT(KEY_F5),     SHIFT(KEY_F6),     SHIFT(KEY_F7),     SHIFT(KEY_F8),     SHIFT(KEY_F9),     SHIFT(KEY_F10),    SHIFT(KEY_F11),    SHIFT(KEY_EQUAL)  },
-    { PLAIN(KEY_APP),    F1,                _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, SHIFT(KEY_F12),    SHIFT(KEY_BSLASH) },
-    { PLAIN(KEY_RBRCKT), EURO,              _________________, _________________, _________________, _________________, _________________, _________________, _________________, _________________, AT,                SHIFT(KEY_MINUS)  },
-    { PLAIN(KEY_NUBS),   LEFT_GQT,          RGHT_GQT,          DOLLAR,            PERCENT,           _________________, _________________, CARET,             AMPS,              STAR,          HASH,                  SHIFT(KEY_QUOTE)  },
-    { SHIFT(KEY_A),      SHIFT(KEY_C),      SHIFT(KEY_O),      SHIFT(KEY_P),      SHIFT(KEY_Z),      _________________, _________________, SHIFT(KEY_J),      SHIFT(KEY_SEMICO), SHIFT(KEY_D),      {0, 0, 0},         SHIFT(KEY_Y)      },
-    { SHIFT(KEY_Q),      SHIFT(KEY_S),      SHIFT(KEY_E),      SHIFT(KEY_N),      SHIFT(KEY_F),      SHIFT(KEY_ESC),    SHIFT(KEY_DEL),    SHIFT(KEY_L),      SHIFT(KEY_R),      SHIFT(KEY_T),      SHIFT(KEY_I),      SHIFT(KEY_U)      },
-    { SHIFT(KEY_W),      SHIFT(KEY_X),      QMARK,             SHIFT(KEY_V),      SHIFT(KEY_B),      SHIFT(KEY_TAB),    SHIFT(KEY_ENTER),  COLON,             SHIFT(KEY_H),      SHIFT(KEY_G),      SHIFT(KEY_PERIOD), SHIFT(KEY_K)      },
-    { {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0},         {0, 0, 0}         }
+{   // TODO check what to do with the 4 outermost keys (left & right)
+    //_________, _________, _________, _________, _________, _________, _________, _________, _________, _________, _________, _________
+    { CMD_VOID , SHIFT_F2 , SHIFT_F3 , SHIFT_F4 , SHIFT_F5 , SHIFT_F6 , SHIFT_F7 , SHIFT_F8 , SHIFT_F9 , SHIFT_F10, SHIFT_F11, CMD_VOID  },
+    { CMD_VOID , SHIFT_F1 , _________, _________, _________, _________, _________, _________, _________, _________, SHIFT_F12, CMD_VOID  },
+    { CMD_VOID , EURO     , _________, _________, _________, _________, _________, _________, _________, _________, AT       , CMD_VOID  },
+    { CMD_VOID , LEFT_GQT , RGHT_GQT , DOLLAR   , PERCENT  , _________, _________, CARET    , AMPS     , STAR     , HASH     , CMD_VOID  },
+    { UC_Q     , UC_C     , UC_O     , UC_P     , UC_Z     , _________, _________, UC_J     , UC_M     , UC_D     , {0, 0, 0}, UC_Y      },
+    { UC_A     , UC_S     , UC_E     , UC_N     , UC_F     , SHIFT_ESC, SHIFT_DEL, UC_L     , UC_R     , UC_T     , UC_I     , UC_U      },
+    { UC_W     , UC_X     , QMARK    , UC_V     , UC_B     , SHIFT_TAB, SHIFT_ETR, COLON    , UC_H     , UC_G     , SEMICOL  , UC_K      },
+    { {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0} }
  //   KEY_LCTRL,         KEY_LGUI,          KEY_FN,            KEY_LSHIFT,        KEY_BSPACE,        KEY_LALT,          KEY_RALT,          KEY_SPACE,         KEY_RSHIFT,        KEY_FN,            KEY_RGUI,          KEY_RCTRL
 };
 
