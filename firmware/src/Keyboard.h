@@ -299,6 +299,14 @@ int8_t isDigit(uint8_t code);
 void emit_ergol_name(void);
 void switch_ergol(void);
 uint8_t process_keys_ergol_base_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_keys_ergol_shift_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_keys_ergol_dead_key_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_keys_ergol_dead_key_shift_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_keys_ergol_double_dead_key_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_keys_ergol_double_dead_key_shift_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_keys_ergol_altgr_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report);
+uint8_t process_ergol_command(const uint8_t* cmd, uint8_t* count_ptr, uint8_t* report);
+
 uint8_t get_key_ergol(uint8_t code);
 
 #define OS_PC           0   // F13 / F14

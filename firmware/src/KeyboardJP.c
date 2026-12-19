@@ -591,31 +591,63 @@ int8_t process_keys_ergol(const uint8_t* current, const uint8_t* processed, uint
     case STATUS_INITIAL:
         if (shift && altgr)
         {
-            //
+            return XMIT_NONE;
         }
         else if (shift) 
         {
-            //
+            return process_keys_ergol_shift_layer(current, processed, report);
         }
         else if (altgr)
         {
-            
+            return process_keys_ergol_altgr_layer(current, processed, report);
         }
         else 
         {
             return process_keys_ergol_base_layer(current, processed, report);
         }
-
+        
     case STATUS_1DK:
-        return XMIT_NONE;
+        if (shift && altgr)
+        {
+            return XMIT_NONE;
+        }
+        else if (shift) 
+        {
+            return process_keys_ergol_dead_key_shift_layer(current, processed, report);
+        }
+        else if (altgr)
+        {
+            return XMIT_NONE;
+        }
+        else 
+        {
+            return process_keys_ergol_dead_key_layer(current, processed, report);
+        }
 
     case STATUS_2DK:
-        return XMIT_NONE;
+        if (shift && altgr)
+        {
+            return XMIT_NONE;
+        }
+        else if (shift) 
+        {
+            return process_keys_ergol_double_dead_key_shift_layer(current, processed, report);
+        }
+        else if (altgr)
+        {
+            return XMIT_NONE;
+        }
+        else 
+        {
+            return process_keys_ergol_double_dead_key_layer(current, processed, report);
+        }
         
     default:
         return XMIT_NONE;
     }
 }
+
+#define DEAD_KEY_CODE 58
 
 uint8_t process_keys_ergol_base_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
 {
@@ -626,11 +658,11 @@ uint8_t process_keys_ergol_base_layer(const uint8_t* current, const uint8_t* pro
     {
         uint8_t code = current[i];
 
-//        if (code == 58) {
-//            // Maybe check for Ctrl or Alt modifiers ?
-//            state = STATUS_1DK;
-//            TODO
-//        }
+        if (code == DEAD_KEY_CODE)
+        {
+            state = STATUS_1DK;
+            return XMIT_NONE;
+        }
 
         report[count++] = get_key_ergol(code);
     }
@@ -646,6 +678,202 @@ uint8_t get_key_ergol(uint8_t code)
     uint8_t column = code % 12;
 
     return matrix_ergol_az[row][column];
+}
+
+uint8_t process_keys_ergol_shift_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t count = 2;
+    uint8_t* count_ptr = &count;
+    
+    for (int8_t i = 2; i < 8; ++i)
+    {
+        uint8_t code = current[i];
+        uint8_t row = code / 12;
+        uint8_t column = code % 12;
+        const uint8_t* cmd = matrix_ergol_az_shift[row][column];
+        uint8_t xmit = process_ergol_command(cmd, count_ptr, report);
+        
+        if (xmit > XMIT_NONE)
+        {
+            return xmit;
+        }
+    }
+    
+    return XMIT_NORMAL;
+}
+
+uint8_t process_keys_ergol_dead_key_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t count = 2;
+    
+    for (int8_t i = 2; i < 8; ++i)
+    {
+        uint8_t code = current[i];
+        if (code == DEAD_KEY_CODE) 
+        {
+            state = STATUS_2DK;
+            return XMIT_NONE;
+        }
+        
+        uint8_t row = code / 12;
+        uint8_t column = code % 12;
+        const uint8_t* cmd = matrix_ergol_az_dead_key[row][column];
+        uint8_t xmit = process_ergol_command(cmd, &count, report);
+        
+        if (xmit > XMIT_NONE)
+        {
+            state = STATUS_INITIAL;
+            return xmit;
+        }
+    }
+    
+    return XMIT_NONE;
+}
+
+uint8_t process_keys_ergol_dead_key_shift_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t count = 2;
+    
+    for (int8_t i = 2; i < 8; ++i)
+    {
+        uint8_t code = current[i];
+        uint8_t row = code / 12;
+        uint8_t column = code % 12;
+        const uint8_t* cmd = matrix_ergol_az_dead_key_shift[row][column];
+        uint8_t xmit = process_ergol_command(cmd, &count, report);
+        
+        if (xmit > XMIT_NONE)
+        {
+            state = STATUS_INITIAL;
+            return xmit;
+        }
+    }
+    
+    return XMIT_NONE;
+}
+
+uint8_t process_keys_ergol_double_dead_key_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t count = 2;
+    
+    for (int8_t i = 2; i < 8; ++i)
+    {
+        uint8_t code = current[i];
+        if (code == DEAD_KEY_CODE) 
+        {
+            state = STATUS_INITIAL;
+            return XMIT_NONE;
+        }
+        
+        uint8_t row = code / 12;
+        uint8_t column = code % 12;
+        const uint8_t* cmd = matrix_ergol_az_double_dead_key[row][column];
+        uint8_t xmit = process_ergol_command(cmd, &count, report);
+        
+        if (xmit > XMIT_NONE)
+        {
+            state = STATUS_INITIAL;
+            return xmit;
+        }
+    }
+    
+    return XMIT_NONE;
+}
+
+uint8_t process_keys_ergol_double_dead_key_shift_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t count = 2;
+    
+    for (int8_t i = 2; i < 8; ++i)
+    {
+        uint8_t code = current[i];
+        uint8_t row = code / 12;
+        uint8_t column = code % 12;
+        const uint8_t* cmd = matrix_ergol_az_double_dead_key_shift[row][column];
+        uint8_t xmit = process_ergol_command(cmd, &count, report);
+        
+        if (xmit > XMIT_NONE)
+        {
+            state = STATUS_INITIAL;
+            return xmit;
+        }
+    }
+    
+    return XMIT_NONE;
+}
+
+uint8_t process_keys_ergol_altgr_layer(const uint8_t* current, const uint8_t* processed, uint8_t* report)
+{
+    uint8_t count = 2;
+    
+    for (int8_t i = 2; i < 8; ++i)
+    {
+        uint8_t code = current[i];
+        uint8_t row = code / 12;
+        uint8_t column = code % 12;
+        const uint8_t* cmd = matrix_ergol_az_altgr[row][column];
+        uint8_t xmit = process_ergol_command(cmd, &count, report);
+        
+        if (xmit > XMIT_NONE)
+        {
+            return xmit;
+        }
+    }
+    
+    return XMIT_NONE;
+}
+
+uint8_t process_ergol_command(const uint8_t* cmd, uint8_t* count_ptr, uint8_t* report)
+{
+    uint8_t count = *count_ptr;
+    uint8_t prefix = cmd[0];
+    uint8_t arg0 = cmd[1];
+    uint8_t arg1 = cmd[2];
+
+    switch (prefix) 
+    {
+        case PREFIX_VOID:
+            return XMIT_NONE;
+
+        case PREFIX_PLAIN:
+            report[0] = 0;
+            report[count++] = arg0;        
+            *count_ptr = count;
+            return XMIT_NORMAL;
+
+        case PREFIX_SHIFT:
+            report[0] = MOD_LEFTSHIFT;
+            report[count++] = arg0;        
+            *count_ptr = count;
+            return XMIT_NORMAL;
+
+        case PREFIX_ALTGR:
+            report[0] = MOD_RIGHTALT;
+            report[count++] = arg0;        
+            *count_ptr = count;
+            return XMIT_NORMAL;
+
+        case PREFIX_ALT01:
+            report[0] = MOD_LEFTALT;
+            report[count++] = KEYPAD_0;
+            report[count++] = KEYPAD_1;
+            report[count++] = arg0;
+            report[count++] = arg1;
+            *count_ptr = count;
+            return XMIT_IN_ORDER;
+
+        case PREFIX_ALT02:
+            report[0] = MOD_LEFTALT;
+            report[count++] = KEYPAD_0;
+            report[count++] = KEYPAD_2;
+            report[count++] = arg0;
+            report[count++] = arg1;
+            *count_ptr = count;
+            return XMIT_IN_ORDER;
+
+        default:
+            return XMIT_NONE;
+    }
 }
 
 // FOR REFERENCE: the original qwerty layer that matches the picture at 
