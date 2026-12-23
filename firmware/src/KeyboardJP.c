@@ -568,8 +568,8 @@ void emit_ergol_name(void) {
 // When on a dead-key layer, hitting a key that is not mapped should return to the base layer and emit nothing
 int8_t process_keys_ergol(const uint8_t* current, const uint8_t* processed, uint8_t* report)
 {
-    uint8_t ctrl = current[0] | MOD_CONTROL;
-    uint8_t alt = current[0] | MOD_LEFTALT;
+    uint8_t ctrl = current[0] & MOD_CONTROL;
+    uint8_t alt = current[0] & MOD_LEFTALT;
     
     // Whatever the state, if Ctrl or Alt are pressed, this is a regular keyboard shortcut being used.
     // Just emit the base keys and then reset the state to initial    
@@ -579,8 +579,8 @@ int8_t process_keys_ergol(const uint8_t* current, const uint8_t* processed, uint
         return process_keys_ergol_base_layer(current, processed, report);
     }
     
-    uint8_t shift = current[0] | MOD_SHIFT;
-    uint8_t altgr = current[0] | MOD_RIGHTALT;
+    uint8_t shift = current[0] & MOD_SHIFT;
+    uint8_t altgr = current[0] & MOD_RIGHTALT;
     
     // If Shift is pressed in any state, this is a layer selection
     // If AltGr is pressed in initial state, this is layer selection
