@@ -134,8 +134,6 @@
 #define SHIFT_ETR    SHIFT(KEY_ENTER)
 #define SHIFT_DEL    SHIFT(KEY_DEL)
 
-#define LBRCKT       PLAIN(KEY_LBRCKT)
-
 #define UC_A         SHIFT(KEY_Q)
 #define UC_B         SHIFT(KEY_B)
 #define UC_C         SHIFT(KEY_B)
@@ -169,11 +167,11 @@
 #define LEFT_GQT     ALT01(7, 1)             // Left guillemet quote:   «
 #define RGHT_GQT     ALT01(8, 1)             // Right guillemet quote:  »
 #define DOLLAR       PLAIN(KEY_RBRCKT)       // Dollar sign:            $
-#define PERCENT      PLAIN(KEYPAD_PERCENT)   // Percent:                %
-#define CARET        PLAIN(KEYPAD_HAT)       // Caret:                  ^
-#define AMPS         PLAIN(KEYPAD_AND)       // Ampersand:              &
-#define STAR         PLAIN(KEYPAD_MULTIPLY)  // Asterisk:               *
-#define HASH         PLAIN(KEYPAD_HASH)      // Hash:                   #
+#define PERCENT      SHIFT(KEY_QUOTE)        // Percent:                %
+#define CARET        ALTGR(KEY_9)            // Caret:                  ^
+#define AMPS         PLAIN(KEY_1)            // Ampersand:              &
+#define STAR         PLAIN(KEY_BSLASH)       // Asterisk:               *
+#define HASH         ALTGR(KEY_3)            // Hash:                   #
 #define QMARK        SHIFT(KEY_M)            // Question mark:          ?
 #define SEMICOL      SHIFT(KEY_COMMA)        // Semi-colon:             ;
 #define COLON        PLAIN(KEY_PERIOD)       // Colon:                  :
@@ -183,7 +181,7 @@
 #define LC_CCDL      ALT02(3, 1)             // C with cedilla:         ç
 #define LC_OE        ALT01(5, 6)             // Œthel :                 œ
 #define LC_OCIR      ALT02(4, 4)             // O-circumflex:           ô
-#define LC_MICRO     ALT01(8, 1)             // Micro:                  µ
+#define LC_MICRO     SHIFT(KEY_BSLASH)       // Micro:                  µ
 #define UNDER        PLAIN(KEY_8)            // Underscore:             _
 #define LC_UCIR      ALT02(5, 1)             // U-circumflex:           û
 #define LC_AGRAV     PLAIN(KEY_0)            // A-grave:                à
@@ -198,7 +196,7 @@
 #define LC_UGRAV     ALT02(4, 9)             // U-grave                 ù
 #define LC_AESH      ALT02(3, 0)             // Æsh:                    æ
 #define ESZETT       ALT02(2, 3)             // Eszett:                 ß
-#define DASH         PLAIN(KP_MINUS)         // Dash:                   -
+#define DASH         PLAIN(KEY_6)            // Dash:                   -
 #define EN_DASH      ALT01(5, 0)             // En dash:                –
 #define EM_DASH      ALT01(5, 1)             // Em dash:                —
 #define ELLIPSIS     ALT01(3, 3)             // Ellipsis:               …
@@ -237,14 +235,14 @@
 #define LESS_THAN    PLAIN(KEY_NUBS)         // Less than:              <
 #define GREA_THAN    SHIFT(KEY_NUBS)         // Greater than:           >
 #define QUOTE        PLAIN(KEY_4)            // Single quote:           '
-#define GRAVE        ALTGR(KEY_7)            // Grave accent:           ` PROBLEM !!!
+#define GRAVE        ALTGR(KEY_7)            // Grave accent:           ` PROBLEM ?
 #define DBL_QUOTE    PLAIN(KEY_3)            // Double quote:           "
 #define L_BRACE      ALTGR(KEY_4)            // Left curly brace:       {
 #define R_BRACE      ALTGR(KEY_EQUAL)        // Right curly brace:      }
 #define EQUAL        PLAIN(KEY_EQUAL)        // Equal:                  =
-#define BCK_SLASH    ALTGR(KEY_8)            // Backslash:              NOT SHOWN
-#define PLUS         PLAIN(KEYPAD_ADD)       // Plus:                   +
-#define MINUS        PLAIN(KP_MINUS)         // Dash:                   -
+#define BCK_SLASH    ALTGR(KEY_8)            // Backslash:              '\'
+#define PLUS         SHIFT(KEY_EQUAL)        // Plus:                   +
+#define MINUS        PLAIN(KEY_6)            // Dash:                   -
 #define FWD_SLASH    SHIFT(KEY_PERIOD)       // Forward slash:          /
 #define TILDE        ALT01(2, 6)             // Tilde:                  ~
 #define L_BRACKET    ALTGR(KEY_5)            // Left bracket:           [
@@ -259,6 +257,10 @@
 // Keys for emulating Ergol on Azerty hosts.
 // All positions in the grid seem to match a "regular" Azerty.
 // But that's true only if "regular" includes the generous keypad definition.
+// IT DOES NOT WORK IF NUM-LOCK IS NOT ON, AND IT'S A MESS WHEN IT IS ON.
+// THE BASE LAYER WILL ALSO HAVE TO BE BASED ON COMMANDS !!!
+// BUT THEN HOW TO HANDLE Ctrl or Alt shortcuts ???
+// IT NEEDS ONE "KEY" BASE LAYER FOR SHORCUTS AND A "CMD" base layer for typing !!!
 // Of course the dead-key does not match anything and will have to be hard-coded.
 static uint8_t const matrix_ergol_az[8][12] =
 {   // TODO reuse the 4 outermost keys for something useful, like Insert, the Azerty dead key (^) …
@@ -268,7 +270,7 @@ static uint8_t const matrix_ergol_az[8][12] =
     KEY_NUBS  , KEYPAD_2  , KEYPAD_3  , KEYPAD_4  , KEYPAD_5  , 0         , 0         , KEYPAD_6  , KEYPAD_7  , KEYPAD_8,   KEYPAD_9  , KEY_QUOTE,
     KEY_A     , KEY_C     , KEY_O     , KEY_P     , KEY_Z     , 0         , 0         , KEY_J     , KEY_SEMICO, KEY_D,      VOID_KEY  , KEY_Y,
     KEY_Q     , KEY_S     , KEY_E     , KEY_N     , KEY_F     , KEY_ESC   , KEY_DEL   , KEY_L     , KEY_R     , KEY_T,      KEY_I     , KEY_U,
-    KEY_W     , KEY_X     , KP_MINUS  , KEY_V     , KEY_B     , KEY_TAB   , KEY_ENTER , KP_DOT    , KEY_H     , KEY_G,      KEY_M     , KEY_K,
+    KEY_W     , KEY_X     , KEY_6     , KEY_V     , KEY_B     , KEY_TAB   , KEY_ENTER , KP_DOT    , KEY_H     , KEY_G,      KEY_M     , KEY_K,
     KEY_LCTRL , KEY_LGUI  , KEY_FN    , KEY_LSHIFT, KEY_BSPACE, KEY_LALT  , KEY_RALT  , KEY_SPACE , KEY_RSHIFT, KEY_FN,     KEY_RGUI  , KEY_RCTRL
 };
 
@@ -487,8 +489,8 @@ static uint8_t const mode_keys[KANA_MAX + 1][5] =
     // That's because A/Q and Z/W are swapped between Azerty and Qwerty.
     // So we use F (as in French) and I (as International).
     {KEY_O, KEY_F, KEY_F, KEY_ENTER},            // Off
-    {KEY_E, KEY_R, KEY_MINUS, KEY_F, KEY_ENTER}, // Ergol azerty
-    {KEY_E, KEY_R, KEY_MINUS, KEY_I, KEY_ENTER}, // Ergol qwerty-intl
+    {KEY_E, KEY_R, KEY_6, KEY_F, KEY_ENTER}, // Ergol azerty
+    {KEY_E, KEY_R, KEY_6, KEY_I, KEY_ENTER}, // Ergol qwerty-intl
 };
 
 
